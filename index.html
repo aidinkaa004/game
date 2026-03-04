@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CS Project: Terminal Runner</title>
+    <style>
+        body { background: #0a0a0a; color: #00ff41; font-family: 'Courier New', monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        canvas { border: 2px solid #00ff41; box-shadow: 0 0 20px #00ff41; background: #000; cursor: none; }
+        .stats { margin-bottom: 10px; font-size: 20px; text-shadow: 0 0 5px #00ff41; }
+    </style>
+</head>
+<body>
+    <div class="stats">SYSTEM STATUS: <span id="score">0</span>.00 MB DOWNLOADED</div>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <p>Use <b>UP / DOWN</b> arrows to dodge the Syntax Errors.</p>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+
+        let score = 0;
+        let gameActive = true;
+
+        const player = { x: 50, y: 200, size: 30, color: '#00ff41' };
+        const obstacles = [];
+
+        // Controller
+        const keys = {};
+        window.addEventListener('keydown', e => keys[e.code] = true);
+        window.addEventListener('keyup', e => keys[e.code] = false);
+
+        function spawnObstacle() {
+            const size = Math.random() * (60 - 20) + 20;
+            obstacles.push({
+                x: canvas.width,
+                y: Math.random() * (canvas.height - size),
+                width: size,
+                height: size,
+                speed: 5 + (score / 10)
+            });
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            // Movement logic
+            if (keys['ArrowUp'] && player.y > 0) player.y -= 7;
+            if (keys['ArrowDown'] && player.y < canvas.height - player.size) player.y += 7;
+
+            // Handle Obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= obstacles[i].speed;
+
+                // Collision Detection
+                if (player.x < obstacles[i].x + obstacles[i].width &&
+                    player.x + player.size > obstacles[i].x &&
+                    player.y < obstacles[i].y + obstacles[i].height &&
+                    player.y + player.size > obstacles[i].y) {
+                    gameActive = false;
+                    alert("CRITICAL SYSTEM FAILURE! Score: " + score);
+                    location.reload();
+                }
+
+                // Remove off-screen items
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    scoreElement.innerText = score;
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Player (The Data Packet)
+            ctx.fillStyle = player.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+
+            // Draw Obstacles (Syntax Errors)
+            ctx.fillStyle = '#ff3131';
+            ctx.shadowColor = '#ff3131';
+            for (let obs of obstacles) {
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+            }
+
+            requestAnimationFrame(() => {
+                update();
+                draw();
+            });
+        }
+
+        setInterval(spawnObstacle, 1000);
+        draw();
+    </script>
+</body>
+</html>
+</script>
+
+</body>
+</html>
